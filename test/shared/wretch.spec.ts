@@ -802,6 +802,9 @@ export function createWretchTests(ctx: TestContext): void {
     })
 
     it("should abort a request with both user-provided signal and addon controller", async function () {
+      if (typeof AbortSignal === "undefined" || !("any" in AbortSignal))
+        return
+
       let count = 0
 
       const handleError = (error: Error) => {
@@ -838,8 +841,17 @@ export function createWretchTests(ctx: TestContext): void {
         .catch(handleError)
       userController3.abort()
 
+      const userController4 = new AbortController()
+      wretch(`${_URL}/longResult`)
+        .addon(AbortAddon())
+        .options({ signal: userController4.signal })
+        .get()
+        .setTimeout(100)
+        .res()
+        .catch(handleError)
+
       await new Promise(resolve => setTimeout(resolve, 500))
-      expect(count).toBe(3)
+      expect(count).toBe(4)
     })
 
     it("should program resolvers", async function () {
