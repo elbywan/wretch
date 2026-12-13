@@ -121,6 +121,8 @@ const abort: () => WretchAddon<AbortWretch, AbortResolver> = () => {
       const fetchController = new AbortController()
       if (!options["signal"]) {
         options["signal"] = fetchController.signal
+      } else if (typeof AbortSignal !== "undefined" && "any" in AbortSignal) {
+        options["signal"] = AbortSignal.any([fetchController.signal, options["signal"]])
       }
       const timeout = {
         ref: null,
