@@ -567,6 +567,22 @@ export interface Wretch<Self = unknown, Chain = unknown, Resolver = undefined, E
     Chain & WretchResponseChain<Self, Chain, Resolver, ErrorType, CatcherResult> :
     Resolver
   /**
+   * Performs a [QUERY](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/QUERY) request.
+   *
+   * Unlike POST, QUERY is a safe and idempotent method, but it can still carry a request body.
+   * It is named `httpQuery` to avoid clashing with the `.query()` method of the `queryString` addon.
+   *
+   * ```js
+   * wretch("...").httpQuery({ id: 1 });
+   * ```
+   *
+   * @category HTTP
+   */
+  httpQuery(this: Self & Wretch<Self, Chain, Resolver, ErrorType, CatcherResult>, body?: any, url?: string):
+    Resolver extends undefined ?
+    Chain & WretchResponseChain<Self, Chain, Resolver, ErrorType, CatcherResult> :
+    Resolver
+  /**
    * Performs a [HEAD](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/HEAD) request.
    *
    * ```js

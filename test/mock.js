@@ -43,10 +43,13 @@ export function launch(port) {
     allowedHeaders: ["Authorization", "X-Custom-Header", "X-Custom-Header-2", "X-Custom-Header-3", "X-Custom-Header-4", "content-type"],
     exposedHeaders: ["Allow", "Timing-Allow-Origin"],
     credentials: true,
-    methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS",
+    methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS,QUERY",
     strictPreflight: false,
     preflightContinue: true
   })
+  // QUERY is a body-carrying method, unlike GET/HEAD/TRACE.
+  // TODO: remove once fastify supports QUERY out of the box (fastify#6807)
+  server.addHttpMethod("QUERY", { hasBody: true })
 
   server.register(setupErrors)
 
@@ -57,7 +60,7 @@ export function launch(port) {
   // Must define HEAD /json before setupReplies. Otherwise fastify will be unhappy
   server.head("/json", async (request, reply) => {
     reply.type("application/json")
-    reply.header("allow", "GET,POST,PUT,PATCH,DELETE")
+    reply.header("allow", "GET,POST,PUT,PATCH,DELETE,QUERY")
     reply.send()
     return reply
   })
@@ -101,7 +104,7 @@ export function launch(port) {
     await reply
   })
 
-  server.post("/json/roundTrip", async (request, reply) => {
+  const jsonRoundTrip = async (request, reply) => {
     if (request.headers["content-type"] === "application/json") {
       return request.body
     }
@@ -109,7 +112,10 @@ export function launch(port) {
     reply.code(400)
     reply.send()
     return reply
-  })
+  }
+
+  server.post("/json/roundTrip", jsonRoundTrip)
+  server.query("/json/roundTrip", jsonRoundTrip)
 
   server.post("/urlencoded/roundTrip", async (request, reply) => {
     if (request.headers["content-type"] === "application/x-www-form-urlencoded") {
@@ -260,6 +266,7 @@ const setupReplies = (server, type, fun) => {
   server.put("/" + type, fun)
   server.patch("/" + type, fun)
   server.delete("/" + type, fun)
+  server.query("/" + type, fun)
 }
 
 /**

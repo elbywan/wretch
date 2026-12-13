@@ -33,6 +33,7 @@ const allRoutes = <T>(
     obj.put(body, "")[type](action),
     obj.patch(body, "")[type](action),
     obj.post(body, "")[type](action),
+    obj.httpQuery(body, "")[type](action),
     obj.delete("")[type](action),
   ])
 
@@ -189,6 +190,19 @@ export function createWretchTests(ctx: TestContext): void {
       )
       const headerWithCharset = "application/json; charset=utf-16"
       expect(wretch().content(headerWithCharset).json({})._options.headers["Content-Type"]).toBe(headerWithCharset)
+    })
+
+    it("should perform a QUERY request with a body", async function () {
+      const jsonObject = { a: 1, b: 2, c: 3 }
+      const roundTrip = await wretch(`${_URL}/json/roundTrip`).httpQuery(jsonObject).json()
+      expect(roundTrip).toEqual(jsonObject)
+      await assert.rejects(
+        () => wretch(`${_URL}/json/roundTrip`).content("bad/content").httpQuery(jsonObject).json()
+      )
+
+      // default arguments (no url, no body)
+      const noBody = await wretch(`${_URL}/json`).httpQuery().json()
+      expect(noBody).toEqual({ a: "json", object: "which", is: "stringified" })
     })
 
     it("should perform an url encoded form data round trip", async function () {
