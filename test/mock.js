@@ -47,9 +47,7 @@ export function launch(port) {
     strictPreflight: false,
     preflightContinue: true
   })
-  // QUERY is a body-carrying method, unlike GET/HEAD/TRACE.
-  // TODO: remove once fastify supports QUERY out of the box (fastify#6807)
-  server.addHttpMethod("QUERY", { hasBody: true })
+  // QUERY is supported natively since fastify 5.12 (RFC 10008).
 
   server.register(setupErrors)
 

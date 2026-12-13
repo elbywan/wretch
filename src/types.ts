@@ -570,6 +570,7 @@ export interface Wretch<Self = unknown, Chain = unknown, Resolver = undefined, E
    * Performs a [QUERY](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/QUERY) request.
    *
    * Unlike POST, QUERY is a safe and idempotent method, but it can still carry a request body.
+   * QUERY requests must include a `Content-Type` header ([RFC 10008](https://datatracker.ietf.org/doc/html/rfc10008#section-2)); passing a body sets one automatically.
    * It is named `httpQuery` to avoid clashing with the `.query()` method of the `queryString` addon.
    *
    * ```js

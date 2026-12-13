@@ -33,7 +33,8 @@ const allRoutes = <T>(
     obj.put(body, "")[type](action),
     obj.patch(body, "")[type](action),
     obj.post(body, "")[type](action),
-    obj.httpQuery(body, "")[type](action),
+    // QUERY requests must carry a content type (RFC 10008)
+    obj.httpQuery(body ?? {}, "")[type](action),
     obj.delete("")[type](action),
   ])
 
@@ -200,9 +201,10 @@ export function createWretchTests(ctx: TestContext): void {
         () => wretch(`${_URL}/json/roundTrip`).content("bad/content").httpQuery(jsonObject).json()
       )
 
-      // default arguments (no url, no body)
-      const noBody = await wretch(`${_URL}/json`).httpQuery().json()
-      expect(noBody).toEqual({ a: "json", object: "which", is: "stringified" })
+      // default url. QUERY requests must carry a content type (RFC 10008),
+      // so there is no "no body" variant.
+      const defaultUrl = await wretch(`${_URL}/json`).httpQuery({}).json()
+      expect(defaultUrl).toEqual({ a: "json", object: "which", is: "stringified" })
     })
 
     it("should perform an url encoded form data round trip", async function () {
