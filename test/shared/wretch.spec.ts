@@ -192,6 +192,19 @@ export function createWretchTests(ctx: TestContext): void {
       expect(wretch().content(headerWithCharset).json({})._options.headers["Content-Type"]).toBe(headerWithCharset)
     })
 
+    it("should perform a QUERY request with a body", async function () {
+      const jsonObject = { a: 1, b: 2, c: 3 }
+      const roundTrip = await wretch(`${_URL}/json/roundTrip`).httpQuery(jsonObject).json()
+      expect(roundTrip).toEqual(jsonObject)
+      await assert.rejects(
+        () => wretch(`${_URL}/json/roundTrip`).content("bad/content").httpQuery(jsonObject).json()
+      )
+
+      // default arguments (no url, no body)
+      const noBody = await wretch(`${_URL}/json`).httpQuery().json()
+      expect(noBody).toEqual({ a: "json", object: "which", is: "stringified" })
+    })
+
     it("should perform an url encoded form data round trip", async function () {
       const reference = "a=1&b=2&%20c=%203&d=%7B%22a%22%3A1%7D&e=1%20&e=2"
       const jsonObject = { "a": 1, "b": 2, " c": " 3", "d": { a: 1 }, "e": ["1 ", 2] }

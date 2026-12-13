@@ -47,7 +47,9 @@ export function launch(port) {
     strictPreflight: false,
     preflightContinue: true
   })
-  server.addHttpMethod("QUERY") // TODO: remove after fastify version update
+  // QUERY is a body-carrying method, unlike GET/HEAD/TRACE.
+  // TODO: remove once fastify supports QUERY out of the box (fastify#6807)
+  server.addHttpMethod("QUERY", { hasBody: true })
 
   server.register(setupErrors)
 
@@ -102,7 +104,7 @@ export function launch(port) {
     await reply
   })
 
-  server.post("/json/roundTrip", async (request, reply) => {
+  const jsonRoundTrip = async (request, reply) => {
     if (request.headers["content-type"] === "application/json") {
       return request.body
     }
@@ -110,7 +112,10 @@ export function launch(port) {
     reply.code(400)
     reply.send()
     return reply
-  })
+  }
+
+  server.post("/json/roundTrip", jsonRoundTrip)
+  server.query("/json/roundTrip", jsonRoundTrip)
 
   server.post("/urlencoded/roundTrip", async (request, reply) => {
     if (request.headers["content-type"] === "application/x-www-form-urlencoded") {
