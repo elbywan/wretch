@@ -1,4 +1,4 @@
-import { mix, extractContentType, isLikelyJsonMime, normalizeHeaders, normalizeOptions } from "./utils.js"
+import { mix, extractContentType, isLikelyJsonMime, normalizeHeaders } from "./utils.js"
 import { JSON_MIME, CATCHER_FALLBACK } from "./constants.js"
 import { resolver, WretchError } from "./resolver.js"
 import type { Wretch, WretchOptions } from "./types.js"
@@ -31,12 +31,11 @@ export const core: Wretch = {
     }
   },
   options(options, replace = false) {
-    const normalized = normalizeOptions(options)
+    const normalized = "headers" in options ? { ...options, headers: normalizeHeaders(options.headers) } : options
     return { ...this, _options: replace ? normalized : mix(this._options, normalized) }
   },
   headers(headerValues) {
-    const headers = normalizeHeaders(headerValues)
-    return { ...this, _options: mix(this._options, { headers }) }
+    return this.options({ headers: headerValues })
   },
   accept(headerValue) {
     return this.headers({ Accept: headerValue })
