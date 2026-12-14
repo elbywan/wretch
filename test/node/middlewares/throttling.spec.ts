@@ -79,6 +79,18 @@ export default describe("Throttling Cache Middleware", () => {
     ])
   })
 
+  it("should not fail when a request is sent again after the throttle window while the first one is in flight", async () => {
+    const slowFetch = (url, options) => new Promise(resolve => setTimeout(resolve, 100)).then(() => fetch(url, options))
+    const w = wretch(baseAddress())
+      .fetchPolyfill(mock(log, slowFetch))
+      .middlewares([throttlingCache({ throttle: 10 })])
+    const first = w.get("/one").text()
+    await new Promise(resolve => setTimeout(resolve, 50))
+    const second = w.get("/one").text()
+    expect(await Promise.all([first, second])).toEqual(["", ""])
+    expect(logs.length).toEqual(2)
+  })
+
   it("should skip some requests", async () => {
     const w = base().middlewares([throttlingCache({
       skip(url) { return url.endsWith("/two") }
