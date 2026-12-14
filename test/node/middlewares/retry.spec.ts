@@ -134,6 +134,27 @@ export default describe("Retry Middleware", () => {
     })
   })
 
+  it("should reject when 'onRetry' throws", async () => {
+    const withOnRetry = (onRetry: () => any) => base().middlewares(
+      [retry({ delayTimer: 1, onRetry })],
+      true
+    )
+
+    await assert.rejects(
+      () => withOnRetry(async () => { throw new Error("onRetry rejected") }).get("/retry").res(),
+      /onRetry rejected/
+    )
+    expect(logs.length).toEqual(1)
+
+    logs = []
+
+    await assert.rejects(
+      () => withOnRetry(() => { throw new Error("onRetry threw") }).get("/retry").res(),
+      /onRetry threw/
+    )
+    expect(logs.length).toEqual(1)
+  })
+
   it("should retry on network error", async () => {
     const throwPolyfill = () => Promise.reject(new Error("Network Error"))
     const wThrow = wretch()

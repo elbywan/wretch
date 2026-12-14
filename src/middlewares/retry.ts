@@ -153,11 +153,12 @@ export const retry: RetryMiddleware = ({
 
           if (!maxAttempts || attempts <= maxAttempts) {
             // We need to recurse until we have a correct response and chain the checks
-            return new Promise(resolve => {
+            return new Promise((resolve, reject) => {
               const delay = delayRamp(delayTimer, attempts)
               setTimeout(() => {
                 if (typeof onRetry === "function") {
-                  Promise.resolve(
+                  // Call onRetry inside the promise chain so that its errors reject the request
+                  Promise.resolve().then(() =>
                     onRetry({
                       response,
                       error,
@@ -172,7 +173,7 @@ export const retry: RetryMiddleware = ({
                         (values && values.options) ?? opts
                       )
                     )
-                  })
+                  }).catch(reject)
                 } else {
                   resolve(next(url, opts))
                 }
