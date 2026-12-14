@@ -433,9 +433,9 @@ response
 -->
 ```js
 // Pass to libraries expecting fetch
-import { createClient } from "@apollo/client"
+import { HttpLink } from "@apollo/client"
 
-const client = createClient({
+const link = new HttpLink({
   fetch: wretch().auth("Bearer token").toFetch()
 })
 ```
@@ -533,11 +533,15 @@ Here's how the chaining works in practice:
   snippet:skip Example
 -->
 ```js
+import QueryStringAddon from "wretch/addons/queryString"
+
 await wretch("https://api.example.com")        // Base URL
+  .addon(QueryStringAddon)                     // Adds the .query() helper
+  .url("/users")                               // Helper method
   .headers({ "X-Api-Key": "secret" })          // Helper method
   .query({ limit: 10 })                        // Helper method
   .json({ name: "Alice", role: "admin" })      // Body type
-  .post("/users")                              // HTTP method (starts request)
+  .post()                                      // HTTP method (starts request)
   .badRequest(err => console.log("Invalid"))   // Catcher
   .unauthorized(err => console.log("No auth")) // Catcher
   .json(user => console.log(user))             // Response type
