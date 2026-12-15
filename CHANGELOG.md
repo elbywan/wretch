@@ -1,3 +1,17 @@
+<a name="3.1.1"></a>
+## [3.1.1](https://github.com/elbywan/wretch/compare/3.1.0...3.1.1) (2026-12-15)
+
+
+### :bug: Bug fix(es)
+
+* Reject the request when onRetry throws in the retry middleware ([1a77973](https://github.com/elbywan/wretch/commit/1a77973))
+
+### :memo: Documentation update(s)
+
+* Fix the chaining and toFetch examples in the README ([6b22dcf](https://github.com/elbywan/wretch/commit/6b22dcf))
+
+
+
 <a name="3.1.0"></a>
 # [3.1.0](https://github.com/elbywan/wretch/compare/3.0.9...3.1.0) (2026-12-13)
 
@@ -16,6 +30,7 @@
 ### :bug: Bug fix(es)
 
 * Normalize headers passed through options ([21d0846](https://github.com/elbywan/wretch/commit/21d0846)), closes [#321](https://github.com/elbywan/wretch/issues/321)
+* Pin publish workflow to Node 24 ([80e8f4c](https://github.com/elbywan/wretch/commit/80e8f4c))
 * Preserve user signal when AbortSignal.any is unavailable ([aa0b8ec](https://github.com/elbywan/wretch/commit/aa0b8ec))
 
 ### :factory: New feature(s)
