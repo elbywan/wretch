@@ -1,3 +1,33 @@
+<a name="3.1.0"></a>
+# [3.1.0](https://github.com/elbywan/wretch/compare/3.0.9...3.1.0) (2026-12-13)
+
+
+### :arrow_up: Version update(s)
+
+* Bump Playwright to 1.65.2 to support Ubuntu 26.04 runners ([aabb28e](https://github.com/elbywan/wretch/commit/aabb28e))
+* Fix vulnerable dev dependencies ([f4cf9b5](https://github.com/elbywan/wretch/commit/f4cf9b5))
+
+### :art: Code improvement(s)
+
+* Make QUERY mock server body-aware and fix docs links ([cc4d4c3](https://github.com/elbywan/wretch/commit/cc4d4c3)), closes [#319](https://github.com/elbywan/wretch/issues/319)
+* Normalize headers through a single options() path ([77c81c6](https://github.com/elbywan/wretch/commit/77c81c6))
+* Redesign docs website and modernize the wretch logo ([d3361e1](https://github.com/elbywan/wretch/commit/d3361e1))
+
+### :bug: Bug fix(es)
+
+* Normalize headers passed through options ([21d0846](https://github.com/elbywan/wretch/commit/21d0846)), closes [#321](https://github.com/elbywan/wretch/issues/321)
+* Preserve user signal when AbortSignal.any is unavailable ([aa0b8ec](https://github.com/elbywan/wretch/commit/aa0b8ec))
+
+### :factory: New feature(s)
+
+* helper for http QUERY method ([18f3a8e](https://github.com/elbywan/wretch/commit/18f3a8e))
+
+### :white_check_mark: Test improvement(s)
+
+* Adapt QUERY tests and mock to fastify 5.12 ([7faa3c5](https://github.com/elbywan/wretch/commit/7faa3c5))
+
+
+
 <a name="3.0.9"></a>
 ## [3.0.9](https://github.com/elbywan/wretch/compare/3.0.8...3.0.9) (2026-06-19)
 

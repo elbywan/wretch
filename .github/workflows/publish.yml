@@ -13,9 +13,9 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
-      - uses: moonrepo/setup-toolchain@v0
+      - uses: actions/setup-node@v4
         with:
-          auto-install: true
+          node-version: "24"
       - name: Install dependencies
         run: npm ci
       - name: Build
