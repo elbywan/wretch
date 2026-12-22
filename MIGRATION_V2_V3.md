@@ -130,7 +130,7 @@ interface ApiError {
 }
 
 const api = wretch("http://server")
-  .customError<ApiError>(async (error, response, request) => {
+  .customError<{ json: ApiError }>(async (error, response, request) => {
     return { ...error, json: await response.json() }
   })
 
@@ -190,7 +190,7 @@ import { retry } from "wretch/middlewares"
 // Retry ALL non-2xx responses (including 4xx)
 wretch().middlewares([
   retry({
-    until: (response, error) => response && response.ok
+    until: (response, error) => !!response && response.ok
   })
 ])
 ```

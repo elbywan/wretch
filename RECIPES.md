@@ -116,7 +116,7 @@ try {
 import wretch from 'wretch';
 import basicAuth from 'wretch/addons/basicAuth';
 
-let authToken = null;
+let authToken: string | null = null;
 let refreshCount = 0;
 
 const refreshToken = async () => {
@@ -368,7 +368,7 @@ const api = wretch('https://jsonplaceholder.typicode.com').middlewares([
     delayTimer: 100,
     delayRamp: (delay, attempts) => delay * 2,
     maxAttempts: 3,
-    until: (response) => response?.ok,
+    until: (response) => !!response?.ok,
     onRetry: ({ attempt, error, url }) => {
       console.log(`Retry ${attempt} for ${url}:`, error?.message);
     }
@@ -454,7 +454,7 @@ const api = wretch('https://api.example.com')
       if (response.status === 302 || response.status === 301) {
         const location = response.headers.get('location');
         console.log(`Redirect detected to: ${location}`);
-        window.location.href = location;
+        if (location) window.location.href = location;
         throw new Error('Redirected');
       }
 
@@ -517,8 +517,9 @@ const result = await api.url('/posts').json({ title: 'test', body: 'test', userI
      snippet:expect-output "200" -->
 ```ts
 import wretch from 'wretch';
+import type { ConfiguredMiddleware } from 'wretch';
 
-const loggingMiddleware = next => async (url, opts) => {
+const loggingMiddleware: ConfiguredMiddleware = next => async (url, opts) => {
   console.log(`→ ${opts.method || 'GET'} ${url}`);
 
   try {
