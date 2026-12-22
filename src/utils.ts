@@ -15,6 +15,12 @@ export function isLikelyJsonMime(value: string): boolean {
   return /^application\/.*json/.test(value)
 }
 
+function isPlainObject(value: unknown): boolean {
+  if (typeof value !== "object" || value === null) return false
+  const proto = Object.getPrototypeOf(value)
+  return proto === null || Object.getPrototypeOf(proto) === null
+}
+
 export const mix = (one: object, two: object, mergeArrays = false) => {
   const acc = { ...one }
   for (const key in two) {
@@ -23,7 +29,7 @@ export const mix = (one: object, two: object, mergeArrays = false) => {
     const newValue = two[key]
     acc[key] = Array.isArray(value) && Array.isArray(newValue) ?
       mergeArrays ? [...value, ...newValue] : newValue :
-      typeof value === "object" && typeof newValue === "object" ?
+      isPlainObject(value) && isPlainObject(newValue) ?
         mix(value, newValue, mergeArrays) :
         newValue
   }

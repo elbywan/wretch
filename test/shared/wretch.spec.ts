@@ -1131,6 +1131,13 @@ export function createWretchTests(ctx: TestContext): void {
       expect(middlewareCalled).toBe(true)
     })
 
+    it("should replace a signal set by a previous options call", async function () {
+      const base = wretch(`${_URL}/text`).options({ signal: new AbortController().signal })
+      const { signal } = new AbortController()
+      expect(await base.options({ signal }).get().text()).toBe("A text string")
+      expect(await (await base.toFetch()("", { signal })).text()).toBe("A text string")
+    })
+
     it("should merge options correctly in toFetch", async function () {
       let actualHeaders: Record<string, string> = {}
       const captureMiddleware = () => (next: FetchLike) => (url: string, opts: WretchOptions) => {
@@ -1231,6 +1238,15 @@ export function createMixTests(ctx: TestContext): void {
       Object.assign(obj2, { a: 0, d: 5, e: [6], c: [5, 6] })
       expect(mix(obj1, obj2, false)).toEqual({ a: 0, b: 2, c: [5, 6], d: 5, e: [6] })
       expect(mix(obj1, obj2, true)).toEqual({ a: 0, b: 2, c: [3, 4, 5, 6], d: 5, e: [6] })
+    })
+
+    it("should merge plain objects and replace class instances and null", function () {
+      const first = new AbortController().signal
+      const second = new AbortController().signal
+      expect(mix({ next: { a: 1 }, signal: first }, { next: { b: 2 }, signal: second }))
+        .toEqual({ next: { a: 1, b: 2 }, signal: second })
+      expect((mix({ signal: first }, { signal: second }) as RequestInit).signal === second).toBe(true)
+      expect((mix({ signal: first }, { signal: null }) as RequestInit).signal === null).toBe(true)
     })
   })
 }
