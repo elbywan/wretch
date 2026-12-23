@@ -1096,6 +1096,15 @@ export function createWretchTests(ctx: TestContext): void {
       expect(w.query({ array: ["a", "b", undefined, "c"] })._url).toBe(_URL + "?array=a&array=b&array=&array=c")
     })
 
+    it("should append URLSearchParams instances to the url", function () {
+      const w = wretch(_URL).addon(QueryStringAddon)
+      const params = new URLSearchParams([["a", "1"], ["a", "2"], ["b", "c d"]])
+      expect(w.query(params)._url).toBe(_URL + "?a=1&a=2&b=c+d")
+      expect(w.query({ z: 0 }).query(params)._url).toBe(_URL + "?z=0&a=1&a=2&b=c+d")
+      expect(w.query({ z: 0 }).query(params, { replace: true })._url).toBe(_URL + "?a=1&a=2&b=c+d")
+      expect(w.query(new URLSearchParams())._url).toBe(_URL)
+    })
+
     it("should convert wretch instance to fetch-like function", async function () {
       const fetchFn = wretch(_URL).toFetch()
       const response = await fetchFn("/text", { method: "GET" })

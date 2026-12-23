@@ -19,6 +19,8 @@ const appendQueryParams = (url: string, qp: object | string, replace: boolean, o
 
   if (typeof qp === "string") {
     queryString = qp
+  } else if (qp instanceof URLSearchParams) {
+    queryString = qp.toString()
   } else {
     const usp = new URLSearchParams()
     for (const key in qp) {
@@ -49,6 +51,7 @@ export interface QueryStringAddon {
   /**
    * Converts a javascript object to query parameters, then appends this query string
    * to the current url. String values are used as the query string verbatim.
+   * `URLSearchParams` instances are supported as well.
    *
    * Set `replace` to `true` in the options to replace existing query parameters.
    * Set `omitUndefinedOrNullValues` to `true` in the options to completely omit the key=value pair for undefined or null values.
