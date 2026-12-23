@@ -106,6 +106,9 @@ function toStream<T extends Request | Response>(requestOrResponse: T, bodySize: 
 }
 
 const defaultGetUploadTotal = async (url: string, opts: WretchOptions): Promise<number> => {
+  // A stream can only be read once, so its size cannot be determined beforehand
+  if (globalThis.ReadableStream && opts.body instanceof ReadableStream) return 0
+
   let total =
           opts.body instanceof ArrayBuffer ? +opts.body.byteLength :
             opts.body instanceof Blob ? +opts.body.size :
@@ -142,6 +145,7 @@ const progress: (options?: {
    * Function used to determine the total upload size before streaming the request body.
    * Receives the final request URL and options, returns the total byte size (sync or async). Defaults to trying the `byteLength` property
    * for `ArrayBuffer` and the `.size` property for `Blob` (e.g., `FormData` or `File`), then falling back to `Request#blob()` when available.
+   * The size of a `ReadableStream` is unknown, in that case the total is equal to the number of bytes sent so far.
    *
    * _Note_: The fallback of using `Request#blob()` is memory consuming as it loads the entire body into memory.
    *

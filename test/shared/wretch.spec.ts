@@ -846,6 +846,30 @@ export function createWretchTests(ctx: TestContext): void {
       })
     })
 
+    it("should monitor upload progress with ReadableStream body", async function () {
+      if(isBrowser)
+        return
+
+      const progress: [number, number][] = []
+      const body = new ReadableStream({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode("hello "))
+          controller.enqueue(new TextEncoder().encode("world"))
+          controller.close()
+        }
+      })
+      const result = await wretch(`${_URL}/text/roundTrip`, { duplex: "half" })
+        .addon(ProgressAddon())
+        .content("text/plain")
+        .onUpload((loaded, total) => { progress.push([loaded, total]) })
+        .body(body)
+        .post()
+        .text()
+
+      expect(result).toBe("hello world")
+      expect(progress).toEqual([[0, 0], [6, 6], [11, 11]])
+    })
+
     it("should not call upload progress callback when no body is sent", async function () {
       if(isBrowser)
         return
