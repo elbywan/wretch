@@ -183,6 +183,19 @@ export default describe("Throttling Cache Middleware", () => {
     await Promise.all([p0, p1, p2, p3])
   })
 
+  it("should invalidate all the matching entries when using a global regular expression", async () => {
+    const middleware = throttlingCache({
+      invalidate(_, options) {
+        return options.method === "POST" ? /item/g : null
+      }
+    })
+    const w = wretch().middlewares([middleware]).fetchPolyfill(() => Promise.resolve(new Response("ok")))
+    await Promise.all(["/item/1", "/item/2", "/item/3", "/other"].map(url => w.get(url).res()))
+    expect(middleware.cache.size).toBe(4)
+    await w.post({}, "/item").res()
+    expect([...middleware.cache.keys()]).toEqual(["GET@/other"])
+  })
+
   it("should be able to cache a request conditionally", async () => {
     const middleware = throttlingCache({
       condition(response) {

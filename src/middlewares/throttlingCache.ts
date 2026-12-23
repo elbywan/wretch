@@ -104,6 +104,8 @@ export const throttlingCache: ThrottlingCacheMiddleware = ({
           cache.delete(pattern)
         } else if (pattern instanceof RegExp) {
           cache.forEach((_, key) => {
+            // Global and sticky regular expressions are stateful
+            pattern.lastIndex = 0
             if (pattern.test(key)) {
               cache.delete(key)
             }
