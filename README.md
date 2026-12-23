@@ -627,7 +627,7 @@ api.url("/posts").get();
 api.json({ json: "body" }).url("/posts").post();
 ```
 
-**NOTE:** if the body argument is an `Object` it is assumed that it is a JSON payload and it will have the same behaviour as calling `.json(body)` unless the `Content-Type` header has been set to something else beforehand.
+**NOTE:** if the body argument is an `Object` it is assumed that it is a JSON payload and it will have the same behaviour as calling `.json(body)` unless the `Content-Type` header has been set to something else beforehand. Native body types (`FormData`, `Blob`, `URLSearchParams`, `ArrayBuffer`, typed arrays and `ReadableStream`) are sent as is.
 
 **NOTE:** `.httpQuery()` is named this way because `.query()` is already used by the [`queryString` addon](https://elbywan.github.io/wretch/api/interfaces/addons_queryString.QueryStringAddon).
 

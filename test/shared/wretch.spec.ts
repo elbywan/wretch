@@ -307,6 +307,44 @@ export function createWretchTests(ctx: TestContext): void {
       }
     })
 
+    it("should not jsonify native body types", async function () {
+      const sent: WretchOptions[] = []
+      const w = wretch(_URL).fetchPolyfill((_, opts) => {
+        sent.push(opts)
+        return Promise.resolve(new Response())
+      })
+      const bodies = [
+        new Blob(["hello"], { type: "text/plain" }),
+        new URLSearchParams({ a: "1" }),
+        new Uint8Array([1, 2]),
+        new Uint8Array([1, 2]).buffer,
+        new ReadableStream(),
+      ]
+      for (const body of bodies) {
+        await w.post(body).res()
+        const { body: sentBody, headers } = sent.pop()
+        expect(sentBody === body).toBe(true)
+        expect(headers).toBeUndefined()
+      }
+
+      // Should not throw when a type is not implemented by the platform
+      const NativeReadableStream = globalThis.ReadableStream
+      delete globalThis.ReadableStream
+      try {
+        await w.post({ a: 1 }).res()
+        expect(sent.pop().body).toBe(JSON.stringify({ a: 1 }))
+      } finally {
+        globalThis.ReadableStream = NativeReadableStream
+      }
+
+      expect(
+        await wretch(`${_URL}/urlencoded/roundTrip`)
+          .fetchPolyfill((url, opts) => fetch(url, { ...opts, headers: { "Content-Type": "application/x-www-form-urlencoded" } }))
+          .post(new URLSearchParams({ a: "1", b: "2" }))
+          .text()
+      ).toBe("a=1&b=2")
+    })
+
     it("should perform OPTIONS and HEAD requests", async function () {
       const optsRes = await wretch(_URL + "/options").opts().res()
       const optsRes2 = await wretch(_URL + "/options").opts("").res()

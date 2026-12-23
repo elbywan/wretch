@@ -1,4 +1,4 @@
-import { mix, extractContentType, isLikelyJsonMime, normalizeHeaders } from "./utils.js"
+import { mix, extractContentType, isNativeBody, isLikelyJsonMime, normalizeHeaders } from "./utils.js"
 import { JSON_MIME, CATCHER_FALLBACK } from "./constants.js"
 import { resolver, WretchError } from "./resolver.js"
 import type { Wretch, WretchOptions } from "./types.js"
@@ -78,11 +78,11 @@ export const core: Wretch = {
   },
   fetch(method: string = this._options.method, url = "", body = null) {
     let base = this.url(url).options({ method })
-    // "Jsonify" the body if it is an object and if it is likely that the content type targets json.
+    // "Jsonify" the body if it is an object that fetch cannot send as is and if it is likely that the content type targets json.
     const contentType = extractContentType(base._options.headers)
     const jsonify =
       typeof body === "object" &&
-      !(body instanceof FormData) &&
+      !isNativeBody(body) &&
       (!base._options.headers || !contentType || isLikelyJsonMime(contentType))
     base =
       !body ? base :

@@ -11,6 +11,14 @@ export function normalizeHeaders(headers?: HeadersInit | null): Record<string, s
   return headers as Record<string, string>
 }
 
+/** Checks if the value is an object that fetch is able to send without any conversion. */
+export function isNativeBody(value: unknown): boolean {
+  return globalThis.ArrayBuffer?.isView(value) ||
+    // Some platforms do not implement all of these types
+    ["FormData", "Blob", "URLSearchParams", "ArrayBuffer", "ReadableStream"]
+      .some(type => globalThis[type] && value instanceof globalThis[type])
+}
+
 export function isLikelyJsonMime(value: string): boolean {
   return /^application\/.*json/.test(value)
 }
