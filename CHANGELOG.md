@@ -1,3 +1,23 @@
+<a name="3.1.2"></a>
+## [3.1.2](https://github.com/elbywan/wretch/compare/3.1.1...3.1.2) (2026-12-23)
+
+
+### :bug: Bug fix(es)
+
+* Fix throttlingCache failing a request when another one with the sam ([6f5c8cd](https://github.com/elbywan/wretch/commit/6f5c8cd))
+* Remove expired responses from the throttling cache ([42e3793](https://github.com/elbywan/wretch/commit/42e3793))
+* Send the request body when upload progress is not supported ([44d3028](https://github.com/elbywan/wretch/commit/44d3028))
+
+### :memo: Documentation update(s)
+
+* Fix the header deduplication middleware and the type errors in the ([3f169f5](https://github.com/elbywan/wretch/commit/3f169f5))
+
+### :white_check_mark: Test improvement(s)
+
+* Run the upload fallback test on Firefox only ([84ba322](https://github.com/elbywan/wretch/commit/84ba322))
+
+
+
 <a name="3.1.1"></a>
 ## [3.1.1](https://github.com/elbywan/wretch/compare/3.1.0...3.1.1) (2026-12-15)
 
