@@ -44,10 +44,13 @@ export const resolver = <T, Chain, R, E, CatcherResult>(wretch: T & Wretch<T, Ch
   })(url, finalOptions)
   // Throws on an http error
   const referenceError = new Error()
+  let fetchFailed = false
   const throwingPromise: Promise<void | WretchResponse> = _fetchReq
     .catch(error => {
       // Interect fetch errors and mark them with a special symbol so that they can be caught by a matching catcher
-      error[FETCH_ERROR] = true
+      // Note: errors can have any type since the reason passed to controller.abort() is thrown as is
+      fetchFailed = true
+      if (Object.isExtensible(error)) error[FETCH_ERROR] = true
       throw error
     })
     .then(async response => {
@@ -80,10 +83,10 @@ export const resolver = <T, Chain, R, E, CatcherResult>(wretch: T & Wretch<T, Ch
       const catcher =
         catchers.get(error?.status) ||
         catchers.get(error?.name) ||
-        (error?.[FETCH_ERROR] && catchers.get(FETCH_ERROR)) ||
+        ((fetchFailed || error?.[FETCH_ERROR]) && catchers.get(FETCH_ERROR)) ||
         catchers.get(CATCHER_FALLBACK)
 
-      if (error.response && errorTransformer) {
+      if (error?.response && errorTransformer) {
         error = await errorTransformer(error, error.response, wretch)
       }
 

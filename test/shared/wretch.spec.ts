@@ -502,6 +502,20 @@ export function createWretchTests(ctx: TestContext): void {
       expect(fetchErrorCount).toBe(1)
     })
 
+    it("should catch fetch errors that are not extensible objects", async function () {
+      const frozenError = Object.freeze(new Error("frozen"))
+      for (const reason of ["reason", undefined, null, frozenError]) {
+        const w = wretch(_URL).fetchPolyfill(() => Promise.reject(reason))
+        expect(await w.get().res().catch(error => [error])).toEqual([reason])
+        expect(await w.get().fetchError(error => [error]).res()).toEqual([reason])
+      }
+
+      const controller = new AbortController()
+      const request = wretch(`${_URL}/longResult`, { signal: controller.signal }).get().res()
+      controller.abort("cancelled")
+      expect(await request.catch(error => error)).toBe("cancelled")
+    })
+
     it("should support mixing single and array error IDs", async function () {
       let count = 0
 
