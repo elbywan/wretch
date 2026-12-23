@@ -1,7 +1,7 @@
 import { describe, it, beforeEach } from "node:test"
 import * as assert from "node:assert"
 import wretch, { WretchOptions } from "../../../src"
-import { retry } from "../../../src/middlewares"
+import { retry, RetryOptions } from "../../../src/middlewares"
 import { expect } from "../helpers"
 
 export default describe("Retry Middleware", () => {
@@ -197,6 +197,53 @@ export default describe("Retry Middleware", () => {
       /Network Error/
     )
     expect(counter).toBe(10)
+  })
+
+  it("should not retry aborted requests", async () => {
+    let calls = 0
+    const hang = (_: string, opts: WretchOptions) => new Promise<Response>((resolve, reject) => {
+      calls++
+      const abort = () => reject(opts.signal.reason)
+      if (opts.signal.aborted) abort()
+      else opts.signal.addEventListener("abort", abort)
+    })
+    const request = (options: RetryOptions) => {
+      const controller = new AbortController()
+      setTimeout(() => controller.abort(), 20)
+      return wretch("/retry", { signal: controller.signal })
+        .fetchPolyfill(hang)
+        .middlewares([retry({ delayTimer: 1, maxAttempts: 5, retryOnNetworkError: true, ...options })])
+        .get()
+        .res()
+    }
+
+    await assert.rejects(() => request({}), { name: "AbortError" })
+    expect(calls).toBe(1)
+
+    calls = 0
+    let retries = 0
+    await assert.rejects(() => request({ onRetry() { retries++ } }), { name: "AbortError" })
+    expect(retries).toBe(1)
+    expect(calls).toBe(2)
+  })
+
+  it("should retry aborted requests when 'onRetry' provides a new signal", async () => {
+    let calls = 0
+    const signal = AbortSignal.abort()
+    const response = await wretch("/retry", { signal })
+      .fetchPolyfill((_, opts) => {
+        calls++
+        return opts.signal.aborted ? Promise.reject(opts.signal.reason) : Promise.resolve(new Response("ok"))
+      })
+      .middlewares([retry({
+        delayTimer: 1,
+        retryOnNetworkError: true,
+        onRetry: ({ options }) => ({ options: { ...options, signal: new AbortController().signal } })
+      })])
+      .get()
+      .text()
+    expect(response).toBe("ok")
+    expect(calls).toBe(2)
   })
 
   it("should pass the latest response instead of throwing an error if resolveWithLatestResponse is true", async () => {

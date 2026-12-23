@@ -53,6 +53,7 @@ export type RetryOptions = {
   onRetry?: OnRetryFunction
   /**
    * If true, will retry the request if a network error was thrown. Will also provide an 'error' argument to the `onRetry` and `until` methods.
+   * Aborted requests are not retried, unless `onRetry` returns options containing a new signal.
    *
    * _Default: `false`_
    */
@@ -140,9 +141,22 @@ export const retry: RetryMiddleware = ({
 } = {}) => {
   return next => (url, opts) => {
     let attempts = 0
+    // True if the latest retry was made with a signal that was already aborted
+    let aborted = false
 
     if (skip && skip(url, opts)) {
       return next(url, opts)
+    }
+
+    const retryRequest = (url: string, opts: WretchOptions) => {
+      aborted = !!opts.signal?.aborted
+      return next(url, opts)
+    }
+
+    const checkError = (error: Error) => {
+      // Retrying is pointless when the request is aborted, unless onRetry provides another signal
+      if (!retryOnNetworkError || aborted || (!onRetry && opts.signal?.aborted)) throw error
+      return checkStatus(null, error)
     }
 
     const checkStatus = (response?: Response, error?: Error) => {
@@ -168,22 +182,19 @@ export const retry: RetryMiddleware = ({
                     })
                   ).then((values = {}) => {
                     resolve(
-                      next(
+                      retryRequest(
                         (values && values.url) ?? url,
                         (values && values.options) ?? opts
                       )
                     )
                   }).catch(reject)
                 } else {
-                  resolve(next(url, opts))
+                  resolve(retryRequest(url, opts))
                 }
               }, delay)
             })
               .then(checkStatus)
-              .catch(error => {
-                if (!retryOnNetworkError) throw error
-                return checkStatus(null, error)
-              })
+              .catch(checkError)
           } else {
             return !!response && resolveWithLatestResponse
               ? response
@@ -203,9 +214,6 @@ export const retry: RetryMiddleware = ({
 
     return next(url, opts)
       .then(checkStatus)
-      .catch(error => {
-        if (!retryOnNetworkError) throw error
-        return checkStatus(null, error)
-      })
+      .catch(checkError)
   }
 }
