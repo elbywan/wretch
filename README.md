@@ -1305,11 +1305,11 @@ When using `wretch`, please be mindful of this limitation and avoid setting the 
 <!-- snippet:description Problematic duplicate header setting -->
 ```js
 wretch("https://httpbingo.org/post")
-  .headers({ "content-type": "application/json" })
-  // .json is a shortcut for .headers("Content-Type": "application/json").post().json()
-  .json({ foo: "bar" })
+  .headers({ "accept": "application/json" })
+  // .accept is a shortcut for .headers({ "Accept": "application/json" })
+  .accept("application/json")
   // Wretch stores the headers inside a plain javascript object and will not deduplicate them.
-  // Later on when fetch builds the Headers object the content type header will be set twice
+  // Later on when fetch builds the Headers object the accept header will be set twice
   // and its value will be "application/json, application/json".
   // Ultimately this is certainly not what you want.
 ```

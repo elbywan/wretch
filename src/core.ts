@@ -123,11 +123,11 @@ export const core: Wretch = {
   },
   json(jsObject, contentType) {
     const currentContentType = extractContentType(this._options.headers)
-    return this.content(
-      contentType ||
-      isLikelyJsonMime(currentContentType) && currentContentType ||
-      JSON_MIME
-    ).body(JSON.stringify(jsObject))
+    const body = JSON.stringify(jsObject)
+    // Keep the existing header, since its name might have a different case
+    return currentContentType && (contentType ? contentType === currentContentType : isLikelyJsonMime(currentContentType)) ?
+      this.body(body) :
+      this.content(contentType || JSON_MIME).body(body)
   },
   toFetch() {
     return (fetchUrl, fetchOptions: WretchOptions = {}) => {

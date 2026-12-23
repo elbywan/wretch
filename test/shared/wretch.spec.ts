@@ -368,6 +368,30 @@ export function createWretchTests(ctx: TestContext): void {
       expect(sent).toEqual([["x-new", "2"]])
     })
 
+    it("should not set the content type twice when sending json", async function () {
+      const sent: string[] = []
+      const w = wretch(_URL).fetchPolyfill((_, opts) => {
+        sent.push(new Headers(opts.headers).get("content-type"))
+        return Promise.resolve(new Response())
+      })
+
+      for (const headers of [
+        { "content-type": "application/json" },
+        new Headers({ "Content-Type": "application/json" }),
+      ]) {
+        await w.headers(headers).post({ a: 1 }).res()
+        await w.headers(headers).json({ a: 1 }).post().res()
+        await w.headers(headers).json({ a: 1 }, "application/json").post().res()
+      }
+      expect(sent).toEqual(new Array(6).fill("application/json"))
+
+      sent.length = 0
+      await w.headers({ "content-type": "application/vnd.api+json" }).post({ a: 1 }).res()
+      await w.content("application/json").json({ a: 1 }, "application/vnd.api+json").post().res()
+      await w.content("text/plain").json({ a: 1 }).post().res()
+      expect(sent).toEqual(["application/vnd.api+json", "application/vnd.api+json", "application/json"])
+    })
+
     it("should catch common error codes", async function () {
       const w = wretch(_URL + "/")
 
