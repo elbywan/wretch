@@ -862,6 +862,38 @@ export function createWretchTests(ctx: TestContext): void {
       expect(progressCalled).toBe(false)
     })
 
+    it("should preserve the request options when monitoring upload progress", async function () {
+      if(isBrowser)
+        return
+
+      let sent: WretchOptions = {}
+      const w = wretch(`${_URL}/json/roundTrip`, { custom: "option" })
+        .addon(ProgressAddon())
+        .fetchPolyfill((url, opts) => {
+          sent = opts
+          return fetch(url, opts)
+        })
+        .headers({ "X-Custom-Header": "custom" })
+        .onUpload(() => { })
+
+      expect(await w.post({ a: 1 }).json()).toEqual({ a: 1 })
+      expect(sent.custom).toBe("option")
+      expect(sent.method).toBe("POST")
+      expect(sent.headers).toEqual({ "content-type": "application/json", "x-custom-header": "custom" })
+
+      // Some platforms do not support reading the request body
+      const NativeRequest = globalThis.Request
+      globalThis.Request = class extends NativeRequest {
+        get body() { return undefined }
+      }
+      try {
+        expect(await w.post({ a: 1 }).json()).toEqual({ a: 1 })
+        expect(sent.body).toBe("{\"a\":1}")
+      } finally {
+        globalThis.Request = NativeRequest
+      }
+    })
+
     it("should monitor both upload and download progress", async function () {
       if(isBrowser)
         return

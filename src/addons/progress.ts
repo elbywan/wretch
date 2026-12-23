@@ -172,11 +172,24 @@ const progress: (options?: {
         return next(url, opts)
       }
 
+      const request = new Request(url, opts)
       const streameableRequest = toStream(
-        new Request(url, opts),
+        request,
         await getUploadTotal(url, opts), state.upload
       )
-      return next(url, streameableRequest)
+
+      // Request streaming is not supported, send the original body
+      if (streameableRequest === request) {
+        return next(url, opts)
+      }
+
+      return next(url, {
+        ...opts,
+        // Contains the content type inferred from the original body
+        headers: Object.fromEntries(streameableRequest.headers),
+        body: streameableRequest.body,
+        duplex: "half"
+      })
     }
   }
 
