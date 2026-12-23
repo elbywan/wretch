@@ -895,6 +895,28 @@ export function createWretchTests(ctx: TestContext): void {
       })
     })
 
+    it("should send the body when upload progress is not supported", async function () {
+      const descriptor = Object.getOwnPropertyDescriptor(Request.prototype, "body")
+      // Firefox does not implement Request.body, other browsers do not support streaming over http
+      if (isBrowser && descriptor)
+        return
+
+      if (descriptor)
+        delete (Request.prototype as any).body
+      try {
+        const result = await wretch(`${_URL}/text/roundTrip`)
+          .addon(ProgressAddon())
+          .content("text/plain")
+          .onUpload(() => { })
+          .post("hello world")
+          .text()
+        expect(result).toBe("hello world")
+      } finally {
+        if (descriptor)
+          Object.defineProperty(Request.prototype, "body", descriptor)
+      }
+    })
+
     it("should abort a request", async function () {
       let count = 0
 

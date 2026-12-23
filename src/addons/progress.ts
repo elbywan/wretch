@@ -168,7 +168,8 @@ const progress: (options?: {
     return next => async (url, opts) => {
       const body = opts.body
 
-      if (!body || !state.upload) {
+      // Without Request.body (Firefox), the upload cannot be tracked and the body would be lost
+      if (!body || !state.upload || !("body" in Request.prototype)) {
         return next(url, opts)
       }
 
