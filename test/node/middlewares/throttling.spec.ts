@@ -214,6 +214,31 @@ export default describe("Throttling Cache Middleware", () => {
 
   })
 
+  it("should not serve or keep expired responses", async () => {
+    let count = 0
+    let latency = 1
+    const middleware = throttlingCache({ throttle: 100 })
+    const w = wretch("/url").middlewares([middleware]).fetchPolyfill(async () => {
+      const body = "" + ++count
+      await new Promise(resolve => setTimeout(resolve, latency))
+      return new Response(body)
+    })
+
+    expect(await w.get().text()).toBe("1")
+    expect(await w.get().text()).toBe("1")
+    await new Promise(resolve => setTimeout(resolve, 200))
+    expect(middleware.cache.size).toBe(0)
+
+    // Concurrent requests must wait for the new response
+    expect(await Promise.all([w.get().text(), w.get().text()])).toEqual(["2", "2"])
+    await new Promise(resolve => setTimeout(resolve, 200))
+
+    // The response is received after the end of the throttle
+    latency = 200
+    expect(await w.get().text()).toBe("3")
+    expect(middleware.cache.size).toBe(0)
+  })
+
   it("should mark a cached response", async () => {
     const middleware = throttlingCache({
       condition(response) {

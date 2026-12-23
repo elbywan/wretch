@@ -87,7 +87,10 @@ export const throttlingCache: ThrottlingCacheMiddleware = ({
   const throttleRequest = _key => {
     if (throttle && !throttling.has(_key)) {
       throttling.add(_key)
-      setTimeout(() => { throttling.delete(_key) }, throttle)
+      setTimeout(() => {
+        throttling.delete(_key)
+        cache.delete(_key)
+      }, throttle)
     }
   }
 
@@ -149,8 +152,8 @@ export const throttlingCache: ThrottlingCacheMiddleware = ({
     // We call the next middleware in the chain.
     return next(url, opts)
       .then(response => {
-        // Add a cloned response to the cache
-        if (condition(response.clone())) {
+        // Add a cloned response to the cache, unless the throttle has already expired
+        if (throttling.has(_key) && condition(response.clone())) {
           cache.set(_key, response.clone())
         }
         // Resolve pending promises
