@@ -895,6 +895,20 @@ export function createWretchTests(ctx: TestContext): void {
       })
     })
 
+    it("should send the body when upload progress is not supported", async function () {
+      // Firefox does not implement Request.body
+      if ("body" in Request.prototype)
+        return
+
+      const result = await wretch(`${_URL}/text/roundTrip`)
+        .addon(ProgressAddon())
+        .content("text/plain")
+        .onUpload(() => { })
+        .post("hello world")
+        .text()
+      expect(result).toBe("hello world")
+    })
+
     it("should abort a request", async function () {
       let count = 0
 
