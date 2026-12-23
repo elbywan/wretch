@@ -154,7 +154,8 @@ export const throttlingCache: ThrottlingCacheMiddleware = ({
           cache.set(_key, response.clone())
         }
         // Resolve pending promises
-        inflight.get(_key).forEach(([resolve]) => resolve(response.clone()))
+        // The entry may be gone if another request with the same key already settled it
+        inflight.get(_key)?.forEach(([resolve]) => resolve(response.clone()))
         // Remove the inflight pending promises
         inflight.delete(_key)
         // Return the original response
@@ -162,7 +163,7 @@ export const throttlingCache: ThrottlingCacheMiddleware = ({
       })
       .catch(error => {
         // Reject pending promises on error
-        inflight.get(_key).forEach(([, reject]) => reject(error))
+        inflight.get(_key)?.forEach(([, reject]) => reject(error))
         inflight.delete(_key)
         throw error
       })
