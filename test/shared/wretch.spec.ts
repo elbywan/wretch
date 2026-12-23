@@ -984,6 +984,34 @@ export function createWretchTests(ctx: TestContext): void {
       expect(count).toBe(4)
     })
 
+    it("should clear the timeout when the request is finished", async function () {
+      const controller = new AbortController()
+      const w = wretch(_URL).addon(AbortAddon()).signal(controller)
+
+      await w.get("/text").setTimeout(200, { controller }).text()
+      await w.get("/json400").setTimeout(200, { controller }).res().catch(() => "ignore")
+      await w.get("/json400").setTimeout(200, { controller }).badRequest(() => "ignore").res()
+      await new Promise(resolve => setTimeout(resolve, 300))
+
+      expect(controller.signal.aborted).toBe(false)
+      expect(await w.get("/text").text()).toBe("A text string")
+    })
+
+    it("should keep the timeout active while the body is being read", async function () {
+      const slowBody = (_: string, opts: WretchOptions) => {
+        const response = new Response()
+        response.text = () => new Promise((_, reject) => {
+          opts.signal.addEventListener("abort", () => reject(opts.signal.reason))
+        })
+        return Promise.resolve(response)
+      }
+      const w = wretch(_URL).addon(AbortAddon()).fetchPolyfill(slowBody)
+
+      expect(await w.get().setTimeout(50).onAbort(() => "aborted").text()).toBe("aborted")
+      const response = await w.get().setTimeout(50).res()
+      expect(await response.text().catch(error => error.name)).toBe("AbortError")
+    })
+
     it("should program resolvers", async function () {
       if(isSafari || isDeno || isBun)
         return

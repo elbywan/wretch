@@ -144,16 +144,33 @@ const abort: () => WretchAddon<AbortWretch, AbortResolver> = () => {
         return { ...this, _options: { ...this._options, signal: controller.signal } }
       },
     },
-    resolver: {
-      setTimeout(time, options = {}) {
-        const controller = options.controller ?? this._sharedState.abort.fetchController
-        const { timeout } = this._sharedState.abort
-        timeout.clear()
-        timeout.ref = setTimeout(() => controller.abort(), time)
-        return this
-      },
-      controller() { return [this._sharedState.abort.fetchController, this] },
-      onAbort(cb) { return this.error("AbortError", cb) }
+    resolver(chain) {
+      const { timeout, fetchController } = chain._sharedState.abort
+      // Clears the pending timeout once the body has been consumed or if the request failed
+      const clearAfter = type => cb => chain[type](cb).finally(timeout.clear)
+      return {
+        json: clearAfter("json"),
+        blob: clearAfter("blob"),
+        formData: clearAfter("formData"),
+        arrayBuffer: clearAfter("arrayBuffer"),
+        text: clearAfter("text"),
+        res: cb => {
+          // On success the body may not have been read yet, so the timeout must remain active
+          let success = false
+          return chain.res(response => {
+            success = true
+            return cb ? cb(response) : response
+          }).finally(() => success || timeout.clear())
+        },
+        setTimeout(time, options = {}) {
+          const controller = options.controller ?? fetchController
+          timeout.clear()
+          timeout.ref = setTimeout(() => controller.abort(), time)
+          return this
+        },
+        controller() { return [fetchController, this] },
+        onAbort(cb) { return this.error("AbortError", cb) }
+      }
     },
   }
 }
