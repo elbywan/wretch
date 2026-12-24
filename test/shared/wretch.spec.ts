@@ -10,7 +10,7 @@ import ProgressAddon from "../../src/addons/progress"
 import QueryStringAddon from "../../src/addons/queryString"
 
 import { WretchError } from "../../src/resolver"
-import type { Wretch, FetchLike, WretchOptions, WretchResponse } from "../../src"
+import type { Wretch, WretchAddon, FetchLike, WretchOptions, WretchResponse } from "../../src"
 
 const _PORT = 9876
 const _URL = `http://localhost:${_PORT}`
@@ -996,6 +996,22 @@ export function createWretchTests(ctx: TestContext): void {
 
       await new Promise(resolve => setTimeout(resolve, 500))
       expect(count).toBe(4)
+    })
+
+    it("should abort a request when a previous addon returns a new wretch object", async function () {
+      const headersAddon: WretchAddon<unknown> = {
+        beforeRequest: w => w.accept("application/json")
+      }
+      let aborted = false
+
+      await wretch(`${_URL}/longResult`)
+        .addon([headersAddon, AbortAddon()])
+        .get()
+        .setTimeout(100)
+        .onAbort(() => { aborted = true })
+        .res()
+
+      expect(aborted).toBe(true)
     })
 
     it("should program resolvers", async function () {

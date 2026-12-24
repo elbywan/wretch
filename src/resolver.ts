@@ -17,7 +17,7 @@ export const resolver = <T, Chain, R, E, CatcherResult>(wretch: T & Wretch<T, Ch
 
   wretch = wretch._addons.reduce((w, addon) =>
     addon.beforeRequest &&
-    addon.beforeRequest(w, wretch._options, sharedState)
+    addon.beforeRequest(w, w._options, sharedState)
     || w,
   wretch)
 
