@@ -1,3 +1,13 @@
+<a name="3.1.3"></a>
+## [3.1.3](https://github.com/elbywan/wretch/compare/3.1.2...3.1.3) (2026-12-25)
+
+
+### :bug: Bug fix(es)
+
+* Isolate the request options changed by addons ([a4919a1](https://github.com/elbywan/wretch/commit/a4919a1)), closes [#341](https://github.com/elbywan/wretch/issues/341)
+
+
+
 <a name="3.1.2"></a>
 ## [3.1.2](https://github.com/elbywan/wretch/compare/3.1.1...3.1.2) (2026-12-23)
 
