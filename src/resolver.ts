@@ -15,11 +15,12 @@ export class WretchError extends Error implements WretchErrorType {
 export const resolver = <T, Chain, R, E, CatcherResult>(wretch: T & Wretch<T, Chain, R, E, CatcherResult>) => {
   const sharedState = Object.create(null)
 
-  wretch = wretch._addons.reduce((w, addon) =>
+  // Addons may mutate the options, so give them a copy to keep the original request clean for replays
+  const request = wretch._addons.reduce((w, addon) =>
     addon.beforeRequest &&
-    addon.beforeRequest(w, wretch._options, sharedState)
+    addon.beforeRequest(w, w._options, sharedState)
     || w,
-  wretch)
+  { ...wretch, _options: { ...wretch._options } })
 
   const {
     _url: url,
@@ -30,7 +31,7 @@ export const resolver = <T, Chain, R, E, CatcherResult>(wretch: T & Wretch<T, Ch
     _resolvers: resolvers,
     _middlewares: middlewares,
     _addons: addons
-  } = wretch
+  } = request
 
   const catchers = new Map(_catchers)
   const finalOptions = opts
@@ -110,7 +111,7 @@ export const resolver = <T, Chain, R, E, CatcherResult>(wretch: T & Wretch<T, Ch
   // Registering a response-chain catcher mutates only this local chain state at
   // runtime, but its interface widens `CatcherResult` at the type level.
   const responseChain: WretchResponseChain<T, Chain, R, E, CatcherResult> = {
-    _wretchReq: wretch,
+    _wretchReq: request,
     _fetchReq,
     _sharedState: sharedState,
     res: bodyParser<WretchResponse>(null),
