@@ -1128,6 +1128,16 @@ export function createWretchTests(ctx: TestContext): void {
       expect(w.query({ a: 1 }).query({}, { replace: true })._url).toBe(_URL)
     })
 
+    it("should insert query params before the url fragment", function () {
+      const w = wretch(_URL + "/path#section").addon(QueryStringAddon)
+      expect(w.query({ a: 1 })._url).toBe(_URL + "/path?a=1#section")
+      expect(w.query({ x: 1 }).query({ a: 1 })._url).toBe(_URL + "/path?x=1&a=1#section")
+      expect(w.query({ x: 1 }).query({ a: 1 }, { replace: true })._url).toBe(_URL + "/path?a=1#section")
+      expect(w.query({ x: 1 }).query({}, { replace: true })._url).toBe(_URL + "/path#section")
+      expect(wretch(_URL + "/path?").addon(QueryStringAddon).query({ a: 1 })._url).toBe(_URL + "/path?a=1")
+      expect(wretch(_URL + "/path?x=1&").addon(QueryStringAddon).query({ a: 1 })._url).toBe(_URL + "/path?x=1&a=1")
+    })
+
     it("should strip or omit undefined/null values", function () {
       const w = wretch(_URL).addon(QueryStringAddon)
       expect(w.query({ a: undefined, b: 1 })._url).toBe(_URL + "?a=&b=1")
