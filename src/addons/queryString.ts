@@ -34,15 +34,19 @@ const appendQueryParams = (url: string, qp: object | string, replace: boolean, o
     queryString = usp.toString()
   }
 
-  const split = url.split("?")
+  const hashIndex = url.indexOf("#")
+  const fragment = hashIndex > -1 ? url.slice(hashIndex) : ""
+  const base = hashIndex > -1 ? url.slice(0, hashIndex) : url
+  const split = base.split("?")
 
   if (!queryString)
-    return replace ? split[0] : url
+    return replace ? split[0] + fragment : url
 
   if (replace || split.length < 2)
-    return split[0] + "?" + queryString
+    return split[0] + "?" + queryString + fragment
 
-  return url + "&" + queryString
+  const separator = base.endsWith("?") || base.endsWith("&") ? "" : "&"
+  return base + separator + queryString + fragment
 }
 
 export interface QueryStringAddon {
