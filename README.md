@@ -48,6 +48,7 @@
 - [**Addons**](#addons)
 - [**Middlewares**](#middlewares)
 - [**Migration Guides**](#migration-guides)
+- [**Contributing**](#contributing)
 - [**License**](#license)
 
 # Quick Start
@@ -1362,6 +1363,13 @@ Comprehensive migration guides are available for upgrading between major version
 
 - **[Migration Guide: v2 to v3](MIGRATION_V2_V3.md)**
 - **[Migration Guide: v1 to v2](MIGRATION_V1_V2.md)**
+
+# Contributing
+
+I maintain wretch in my free time, which is scarce. Bug reports and fixes are welcome, but please read the [contributing guide](CONTRIBUTING.md) first.
+
+> [!WARNING]
+> Wretch is small on purpose. Low-value pull requests will be closed, and accounts that mass-submit LLM-generated issues or pull requests will be banned.
 
 # License
 
