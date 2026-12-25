@@ -998,6 +998,31 @@ export function createWretchTests(ctx: TestContext): void {
       expect(count).toBe(4)
     })
 
+    it("should pass the latest options to addons", async function () {
+      const headersAddon = { beforeRequest: w => w.accept("text/plain") }
+      const result = await wretch(`${_URL}/longResult`)
+        .addon([headersAddon, AbortAddon()])
+        .get()
+        .setTimeout(100)
+        .onAbort(() => "aborted")
+        .text()
+      expect(result).toBe("aborted")
+    })
+
+    it("should replay a request without the changes made by addons", async function () {
+      const result = await wretch(`${_URL}/longResult`)
+        .addon([AbortAddon(), ProgressAddon()])
+        .get()
+        .setTimeout(100)
+        .onAbort((_, req) => {
+          expect(req._options.signal).toBe(undefined)
+          expect(req._middlewares.length).toBe(0)
+          return req.url(`${_URL}/text`, true).get().text()
+        })
+        .text()
+      expect(result).toBe("A text string")
+    })
+
     it("should program resolvers", async function () {
       if(isSafari || isDeno || isBun)
         return
